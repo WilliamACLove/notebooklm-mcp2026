@@ -467,6 +467,38 @@ Add to your PATH:
 
 ---
 
+### Windows: "NotImplementedError" when running `notebooklm login`
+
+**Cause**: You're using Python installed from the **Microsoft Store**, which has a known limitation with asyncio subprocess support that Playwright requires.
+
+**Symptoms**:
+- Error message: `NotImplementedError` in `_make_subprocess_transport`
+- Python path contains `WindowsApps\PythonSoftwareFoundation`
+
+**Solution**: Install Python from python.org instead:
+
+1. Download Python from https://www.python.org/downloads/windows/ (Python 3.11 or 3.12 recommended)
+2. During installation, check **"Add Python to PATH"**
+3. Uninstall or disable Microsoft Store Python (optional but recommended)
+4. Delete the virtual environment and reinstall:
+
+```powershell
+cd notebooklm-mcp
+Remove-Item -Recurse -Force .venv
+uv sync
+uv run playwright install chromium
+uv run notebooklm login
+```
+
+**Verify you're using the correct Python**:
+```powershell
+where.exe python
+```
+
+You should see a path like `C:\Users\yourname\AppData\Local\Programs\Python\Python312\python.exe` (from python.org), **not** a path containing `WindowsApps` (Microsoft Store)
+
+---
+
 ### Check Claude Desktop Logs
 
 <details>
